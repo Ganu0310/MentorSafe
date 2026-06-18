@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "MentorSafe API",
+    "_postman_id": "dc222355-6bb1-4dc4-999f-mentorsafe-api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "alertId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Local Test User\",\"email\":\"local.test@example.invalid\",\"phone\":\"+919999999999\",\"password\":\"ChangeThis123\",\"role\":\"USER\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const body = pm.response.json();", "if (body.data?.accessToken) pm.collectionVariables.set('accessToken', body.data.accessToken);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"identifier\":\"local.test@example.invalid\",\"password\":\"ChangeThis123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "item": [{
+        "name": "Add Contact",
+        "request": {
+          "method": "POST",
+          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": { "mode": "raw", "raw": "{\"name\":\"Trusted Contact\",\"relation\":\"Family\",\"phone\":\"+919888888888\",\"priority\":1,\"notificationChannels\":[\"SMS\"]}" },
+          "url": "{{baseUrl}}/contacts"
+        }
+      }]
+    },
+    {
+      "name": "Alerts",
+      "item": [
+        {
+          "name": "Trigger SOS",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const body = pm.response.json();", "if (body.data?.alertId) pm.collectionVariables.set('alertId', body.data.alertId);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"triggerMode\":\"TEST\",\"location\":{\"latitude\":19.9975,\"longitude\":73.7898,\"accuracy\":20,\"capturedAt\":\"2026-06-11T10:30:00.000Z\"},\"severity\":\"LOW\"}" },
+            "url": "{{baseUrl}}/alerts/sos"
+          }
+        },
+        {
+          "name": "Get Active Alert",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "url": "{{baseUrl}}/alerts/active"
+          }
+        }
+      ]
+    }
+  ]
+}
